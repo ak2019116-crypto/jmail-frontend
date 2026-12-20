@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "JMail",
-  description: "JMail Web Client for jmail.com"
+  title: "JMail — Mailbox & OTP Console",
+  description: "JMail web client for jmail.com"
 };
 
 export default function RootLayout({
@@ -12,9 +13,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, fontFamily: "sans-serif", background: "#f7f8fa" }}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
