@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { TopBar } from "@/components/TopBar";
+import { TopBar } from "../../components/TopBar";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://jmail-backend.ak2019116.workers.dev";
