@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://jmail-backend.ak2019116.workers.dev";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "https://jmail-backend.ak2019116.workers.dev";
 const MAIL_DOMAIN = process.env.NEXT_PUBLIC_MAIL_DOMAIN || "jmail.com";
 
 export default function HomePage() {
   const [status, setStatus] = useState("Checking backend...");
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
 
   useEffect(() => {
     fetch(`${API_URL}/api/health`)
@@ -20,37 +21,40 @@ export default function HomePage() {
 
   const handleOpenInbox = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    const fullEmail = email.includes("@") ? email : `${email}@${MAIL_DOMAIN}`;
+    const clean = username.trim();
+    if (!clean) return;
+    const fullEmail = clean.includes("@") ? clean : `${clean}@${MAIL_DOMAIN}`;
     window.location.href = `/inbox?email=${encodeURIComponent(fullEmail)}`;
   };
 
   return (
-    <main style={{ maxWidth: 480, margin: "80px auto", padding: 24, fontFamily: "sans-serif" }}>
-      <h1 style={{ fontSize: 28, marginBottom: 8 }}>JMail</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>{status}</p>
+    <main style={{ maxWidth: 520, margin: "72px auto", padding: 24 }}>
+      <h1 style={{ fontSize: 30, marginBottom: 8 }}>JMail</h1>
+      <p style={{ color: "#555", marginBottom: 24 }}>{status}</p>
 
       <form onSubmit={handleOpenInbox} style={{ display: "flex", gap: 8 }}>
         <input
           type="text"
-          placeholder={`username`}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          placeholder="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
           style={{ flex: 1, padding: 10, border: "1px solid #ccc", borderRadius: 6 }}
         />
         <span style={{ alignSelf: "center", color: "#555" }}>@{MAIL_DOMAIN}</span>
         <button
           type="submit"
-          style={{ padding: "10px 16px", background: "#0070f3", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}
+          style={{
+            padding: "10px 16px",
+            background: "#0070f3",
+            color: "#fff",
+            border: "none",
+            borderRadius: 6,
+            cursor: "pointer"
+          }}
         >
           Open
         </button>
       </form>
-
-      <div style={{ marginTop: 24, display: "flex", gap: 16 }}>
-        <a href="/compose" style={{ color: "#0070f3" }}>Compose Mail</a>
-        <a href="/admin" style={{ color: "#0070f3" }}>Admin Panel</a>
-      </div>
     </main>
   );
 }
