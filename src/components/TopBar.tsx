@@ -10,9 +10,47 @@ export interface TopBarProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/inbox", label: "Inbox" },
-  { href: "/compose", label: "Compose" }
+  { href: "/inbox", label: "Inbox", kind: "inbox" as const },
+  { href: "/compose", label: "Compose", kind: "compose" as const }
 ];
+
+function InboxIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+    </svg>
+  );
+}
+
+function ComposeIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
 
 export function TopBar({ email, onLogout }: TopBarProps) {
   const pathname = usePathname();
@@ -68,11 +106,19 @@ export function TopBar({ email, onLogout }: TopBarProps) {
             <span />
             <span />
           </span>
-          <span className="menu-label">Menu</span>
         </button>
 
-        <Link href="/" className="brand">
-          JMail
+        <Link href="/" className="brand-card" aria-label="JMail Home">
+          <span className="jm-badge" aria-hidden="true">
+            JM
+          </span>
+          <span className="brand-stack">
+            <span className="brand-title">JMail</span>
+            <span className="brand-sub">
+              <InboxIcon />
+              <span>Inbox</span>
+            </span>
+          </span>
         </Link>
 
         <nav className="nav-desktop" aria-label="Primary navigation">
@@ -84,7 +130,8 @@ export function TopBar({ email, onLogout }: TopBarProps) {
                 href={item.href}
                 className={`nav-link ${active ? "active" : ""}`}
               >
-                {item.label}
+                {item.kind === "inbox" ? <InboxIcon /> : <ComposeIcon />}
+                <span>{item.label}</span>
               </Link>
             );
           })}
@@ -97,7 +144,7 @@ export function TopBar({ email, onLogout }: TopBarProps) {
             aria-label="Mobile menu"
           >
             <div className="drawer-header">
-              <span className="muted">Navigation</span>
+              <span className="muted">JMail Menu</span>
               {email && <span className="user-pill">{email}</span>}
             </div>
 
@@ -110,7 +157,8 @@ export function TopBar({ email, onLogout }: TopBarProps) {
                   className={`drawer-item ${active ? "active" : ""}`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {item.label}
+                  {item.kind === "inbox" ? <InboxIcon /> : <ComposeIcon />}
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
@@ -122,7 +170,7 @@ export function TopBar({ email, onLogout }: TopBarProps) {
               className="drawer-item"
               onClick={() => setMenuOpen(false)}
             >
-              Switch Account
+              <span>Switch Account</span>
             </Link>
 
             {onLogout && (
@@ -134,7 +182,7 @@ export function TopBar({ email, onLogout }: TopBarProps) {
                   onLogout();
                 }}
               >
-                Logout
+                <span>Logout</span>
               </button>
             )}
           </nav>
@@ -142,7 +190,17 @@ export function TopBar({ email, onLogout }: TopBarProps) {
       </div>
 
       <div className="topbar-right">
+        <Link
+          href={email ? `/inbox?email=${encodeURIComponent(email)}` : "/inbox"}
+          className={`icon-pill ${pathname?.startsWith("/inbox") ? "active" : ""}`}
+          aria-label="Open Inbox"
+        >
+          <InboxIcon />
+          <span>Inbox</span>
+        </Link>
+
         {email && <span className="user-pill">{email}</span>}
+
         {onLogout ? (
           <button type="button" className="btn" onClick={onLogout}>
             Logout
