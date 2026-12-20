@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { TopBar } from "@/components/TopBar";
+import { TopBar } from "../components/TopBar";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://jmail-backend.ak2019116.workers.dev";
@@ -17,10 +17,18 @@ export default function HomePage() {
     setStatus("Checking...");
     try {
       const res = await fetch(`${API_URL}/api/health`);
+      if (!res.ok) {
+        setStatus(`Backend issue (HTTP ${res.status})`);
+        return;
+      }
       const data = await res.json();
-      setStatus(data?.ok ? `Connected: ${data.service} (${data.domain})` : "Backend issue");
+      setStatus(
+        data?.ok
+          ? `Connected: ${data.service || "JMail"} (${data.domain || MAIL_DOMAIN})`
+          : "Backend response issue"
+      );
     } catch {
-      setStatus("Backend unreachable");
+      setStatus("Could not connect to backend");
     }
   };
 
@@ -37,20 +45,25 @@ export default function HomePage() {
       <TopBar />
       <main className="container" style={{ maxWidth: 560, marginTop: 48 }}>
         <div className="panel" style={{ padding: 22 }}>
-          <h1 style={{ margin: "0 0 6px", fontSize: 24 }}>JMail Console</h1>
+          <h1 style={{ margin: "0 0 6px", fontSize: 24 }}>JMail</h1>
           <p className="muted" style={{ margin: "0 0 18px" }}>
             {status} · Domain: {MAIL_DOMAIN}
           </p>
 
           <form onSubmit={handleOpen} className="toolbar" style={{ marginBottom: 12 }}>
             <input
+              type="text"
               className="input"
-              placeholder={`username (e.g. demo)`}
+              placeholder="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              required
             />
+            <span className="muted" style={{ alignSelf: "center" }}>
+              @{MAIL_DOMAIN}
+            </span>
             <button type="submit" className="btn-gold">
-              Open Inbox
+              Open
             </button>
           </form>
 
