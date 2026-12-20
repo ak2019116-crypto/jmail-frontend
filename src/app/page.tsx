@@ -1,60 +1,64 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { TopBar } from "@/components/TopBar";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://jmail-backend.ak2019116.workers.dev";
 const MAIL_DOMAIN = process.env.NEXT_PUBLIC_MAIL_DOMAIN || "jmail.com";
 
 export default function HomePage() {
-  const [status, setStatus] = useState("Checking backend...");
+  const router = useRouter();
   const [username, setUsername] = useState("");
+  const [status, setStatus] = useState("Ready");
 
-  useEffect(() => {
-    fetch(`${API_URL}/api/health`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.ok) setStatus(`Connected: ${data.service} (${data.domain})`);
-        else setStatus("Backend response issue");
-      })
-      .catch(() => setStatus("Could not connect to backend"));
-  }, []);
+  const checkHealth = async () => {
+    setStatus("Checking...");
+    try {
+      const res = await fetch(`${API_URL}/api/health`);
+      const data = await res.json();
+      setStatus(data?.ok ? `Connected: ${data.service} (${data.domain})` : "Backend issue");
+    } catch {
+      setStatus("Backend unreachable");
+    }
+  };
 
-  const handleOpenInbox = (e: React.FormEvent) => {
+  const handleOpen = (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = username.trim();
+    const clean = username.trim().toLowerCase();
     if (!clean) return;
     const fullEmail = clean.includes("@") ? clean : `${clean}@${MAIL_DOMAIN}`;
-    window.location.href = `/inbox?email=${encodeURIComponent(fullEmail)}`;
+    router.push(`/inbox?email=${encodeURIComponent(fullEmail)}`);
   };
 
   return (
-    <main style={{ maxWidth: 520, margin: "72px auto", padding: 24 }}>
-      <h1 style={{ fontSize: 30, marginBottom: 8 }}>JMail</h1>
-      <p style={{ color: "#555", marginBottom: 24 }}>{status}</p>
+    <>
+      <TopBar />
+      <main className="container" style={{ maxWidth: 560, marginTop: 48 }}>
+        <div className="panel" style={{ padding: 22 }}>
+          <h1 style={{ margin: "0 0 6px", fontSize: 24 }}>JMail Console</h1>
+          <p className="muted" style={{ margin: "0 0 18px" }}>
+            {status} · Domain: {MAIL_DOMAIN}
+          </p>
 
-      <form onSubmit={handleOpenInbox} style={{ display: "flex", gap: 8 }}>
-        <input
-          type="text"
-          placeholder="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          style={{ flex: 1, padding: 10, border: "1px solid #ccc", borderRadius: 6 }}
-        />
-        <span style={{ alignSelf: "center", color: "#555" }}>@{MAIL_DOMAIN}</span>
-        <button
-          type="submit"
-          style={{
-            padding: "10px 16px",
-            background: "#0070f3",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            cursor: "pointer"
-          }}
-        >
-          Open
-        </button>
-      </form>
-    </main>
+          <form onSubmit={handleOpen} className="toolbar" style={{ marginBottom: 12 }}>
+            <input
+              className="input"
+              placeholder={`username (e.g. demo)`}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+            <button type="submit" className="btn-gold">
+              Open Inbox
+            </button>
+          </form>
+
+          <button type="button" className="btn" onClick={checkHealth}>
+            Test /api/health
+          </button>
+        </div>
+      </main>
+    </>
   );
 }
